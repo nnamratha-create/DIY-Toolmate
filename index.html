@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIY toolmate — Rent Pro Tools From Your Neighborhood</title>
+  <meta name="description" content="DIY toolmate is a modern neighborhood tool rental marketplace with escrow deposit protection and photo-verified handovers." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 1. CLEAN TOP NAVIGATION BAR -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <button type="button" class="brand" id="brandHomeBtn" aria-label="DIY toolmate Home">
+          <span class="brand-mark" id="brandIcon"></span>
+          <span class="brand-copy">
+            <span class="brand-name">DIY <span class="accent">toolmate</span></span>
+            <span class="brand-sub">Bengaluru Tool Co-op</span>
+          </span>
+        </button>
+
+        <div class="search-wrap">
+          <span class="search-icon" id="searchIcon"></span>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search drills, ladders, saws, tool kits..."
+            autocomplete="off"
+          />
+          <button type="button" class="location-pill" id="locationBtn" title="Change neighborhood">
+            <span class="loc-icon" id="locationIcon"></span>
+            <span id="selectedAreaLabel">Bengaluru</span>
+          </button>
+          <div class="location-dropdown hidden" id="locationDropdown" role="menu"></div>
+        </div>
+
+        <nav class="mode-switcher" role="tablist" aria-label="Marketplace Mode">
+          <button type="button" role="tab" aria-selected="true" id="tabBorrow" class="mode-btn active">
+            <span class="mode-icon" id="borrowTabIcon"></span>
+            <span>Rent Tools</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" id="tabLender" class="mode-btn">
+            <span class="mode-icon" id="lenderTabIcon"></span>
+            <span>Lend &amp; Earn</span>
+            <span class="tab-badge hidden" id="pendingBadge">0</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- 2. MAIN CONTENT -->
+    <main class="main-content">
+      <!-- VIEW 1: BORROW / RENT MODE -->
+      <section id="borrowView" class="view-section">
+        <!-- Editorial Split Hero -->
+        <div class="hero-band">
+          <div class="container hero-grid">
+            <div class="hero-copy">
+              <div class="hero-eyebrow" id="trustSparkleBadge"></div>
+              <h1 class="hero-title">Borrow pro tools.<br /><span>Build anything</span> this weekend.</h1>
+              <p class="hero-subtitle">
+                Why buy gear for a single Saturday project? Pick up inspected tools from neighborhood workshops and DIYers with zero-risk deposit holds and a 10% discount on 3+ day bookings.
+              </p>
+              <div class="hero-project-pills" id="heroProjectPills"></div>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary btn-lg" id="heroBrowseBtn">
+                  <span>Browse Equipment</span>
+                  <span id="heroArrowIcon"></span>
+                </button>
+                <button type="button" class="btn btn-outline btn-lg" id="heroListBtn">
+                  <span id="heroPlusIcon"></span>
+                  <span>List Your Tool</span>
+                </button>
+              </div>
+              <div class="hero-stats">
+                <div class="hero-stat">
+                  <strong id="heroToolCount">9</strong>
+                  <span>Tools nearby</span>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                  <strong>₹49</strong>
+                  <span>Flat protection fee</span>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                  <strong>100%</strong>
+                  <span>Refundable escrow</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Featured Showcase Card -->
+            <div class="hero-showcase" id="heroShowcase"></div>
+          </div>
+        </div>
+
+        <!-- Catalog Workspace: Left Filter Sidebar + Right Grid -->
+        <div class="container catalog-shell" id="catalogSection">
+          <!-- Active Rentals Strip -->
+          <div id="myRentalsStrip" class="my-rentals-strip hidden"></div>
+
+          <div class="catalog-layout">
+            <!-- Left Sticky Filter Rail -->
+            <aside class="filter-sidebar" aria-label="Filter equipment">
+              <div class="sidebar-card">
+                <div class="sidebar-head">
+                  <h2 class="sidebar-title" id="sidebarFilterHeading">Filters</h2>
+                  <button type="button" class="link-reset" id="sidebarResetBtn">Reset</button>
+                </div>
+
+                <!-- Category List -->
+                <div class="filter-block">
+                  <div class="filter-block-label">Category</div>
+                  <div class="category-list" id="categoryPills"></div>
+                </div>
+
+                <!-- Max Daily Rate Slider -->
+                <div class="filter-block">
+                  <div class="filter-block-row">
+                    <span class="filter-block-label">Max daily rate</span>
+                    <strong class="range-readout" id="maxPriceValue">₹800/day</strong>
+                  </div>
+                  <input type="range" id="maxPriceRange" class="price-slider" min="150" max="800" step="50" value="800" aria-label="Maximum daily rate" />
+                  <div class="range-bounds">
+                    <span>₹150</span>
+                    <span>₹800</span>
+                  </div>
+                </div>
+
+                <!-- Quick Toggles -->
+                <div class="filter-block">
+                  <div class="filter-block-label">Availability &amp; List</div>
+                  <label class="check-row" for="availableOnlyToggle">
+                    <input type="checkbox" id="availableOnlyToggle" />
+                    <span>Available right now</span>
+                  </label>
+                  <button type="button" class="saved-filter-btn" id="savedOnlyBtn">
+                    <span id="savedFilterIcon"></span>
+                    <span>Saved tools (<span id="savedCount">0</span>)</span>
+                  </button>
+                </div>
+
+                <!-- Escrow Guarantee Mini Box -->
+                <div class="sidebar-trust">
+                  <span class="sidebar-trust-icon" id="trustShieldIcon"></span>
+                  <div>
+                    <strong>Smart Escrow Protection</strong>
+                    <p>Deposits stay locked in escrow until photo-verified return.</p>
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Right Main Catalog Column -->
+            <div class="catalog-main">
+              <div class="catalog-toolbar">
+                <div>
+                  <h2 class="catalog-title">Available Equipment</h2>
+                  <div class="catalog-meta-line">
+                    <span class="count-pill" id="toolCountPill">0 tools</span>
+                    <span class="active-area-note" id="activeAreaNote">across Bengaluru</span>
+                  </div>
+                </div>
+
+                <div class="sort-wrap">
+                  <label for="sortSelect" class="sort-label">Sort by</label>
+                  <select id="sortSelect" class="sort-select" aria-label="Sort tools">
+                    <option value="nearest">Nearest first</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="rating">Top Rated</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Tool Grid -->
+              <div class="tool-grid" id="toolGrid"></div>
+
+              <!-- Empty State -->
+              <div class="empty-state hidden" id="emptyState">
+                <div class="empty-icon" id="emptyIcon"></div>
+                <h3>No matching tools</h3>
+                <p>Try widening your price range, switching neighborhoods, or clearing the search box.</p>
+                <button type="button" class="btn btn-primary" id="resetFiltersBtn">Reset all filters</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dark Contrast "How It Works" Band -->
+        <section class="how-band">
+          <div class="container">
+            <div class="how-header">
+              <span class="how-kicker">Simple &amp; Protected</span>
+              <h2 class="how-heading">How DIY toolmate works</h2>
+            </div>
+            <div class="how-grid">
+              <article class="how-card">
+                <span class="how-num">01</span>
+                <h3>Reserve with Escrow Hold</h3>
+                <p>Pick your dates and handover method. Your refundable security deposit is authorized securely — never permanently charged.</p>
+              </article>
+              <article class="how-card">
+                <span class="how-num">02</span>
+                <h3>Photo Check &amp; Pickup OTP</h3>
+                <p>Verify tool condition with 2 quick photos and share your 4-digit OTP with the verified shop or neighbor at pickup.</p>
+              </article>
+              <article class="how-card">
+                <span class="how-num">03</span>
+                <h3>Return &amp; Instant Release</h3>
+                <p>Drop the tool back on time and your entire escrow deposit releases immediately back to your account.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 2: LENDER HUB MODE -->
+      <section id="lenderView" class="view-section hidden">
+        <div class="container lender-shell">
+          <!-- High-Contrast Charcoal Hero -->
+          <div class="lender-hero">
+            <div>
+              <span class="lender-eyebrow">Lender Hub</span>
+              <h1 class="lender-title">Turn idle tools into steady weekend income</h1>
+              <p class="lender-subtitle">
+                List drills, ladders, saws, and kits with enforced security deposits and photo-verified handovers.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg" id="openAddToolBtn">
+              <span id="addToolBtnIcon"></span>
+              <span>List a New Tool</span>
+            </button>
+          </div>
+
+          <!-- KPI Strip -->
+          <div class="metrics-grid">
+            <div class="metric-card accent-charcoal">
+              <div class="metric-label">Total Tools Listed</div>
+              <div class="metric-value" id="metricTotalListed">0</div>
+              <div class="metric-sub" id="metricAvailableSub">0 currently available</div>
+            </div>
+            <div class="metric-card accent-pine">
+              <div class="metric-label">Total Earnings</div>
+              <div class="metric-value text-pine" id="metricTotalEarnings">₹0</div>
+              <div class="metric-sub" id="metricCompletedRentals">0 completed rentals</div>
+            </div>
+            <div class="metric-card accent-terracotta">
+              <div class="metric-label">Pending Requests</div>
+              <div class="metric-value text-terracotta" id="metricPendingRequests">0</div>
+              <div class="metric-sub">Protected by escrow holds</div>
+            </div>
+          </div>
+
+          <!-- Pending Rental Requests -->
+          <div class="panel">
+            <h2 class="panel-title">
+              <span id="requestsClockIcon"></span>
+              <span>Pending Rental Approval Requests</span>
+            </h2>
+            <div id="requestsList" class="requests-list"></div>
+          </div>
+
+          <!-- Inventory -->
+          <div>
+            <div class="inventory-head">
+              <h2 class="catalog-title">Your Tool Inventory</h2>
+              <span class="count-pill" id="inventoryCountPill">0 items</span>
+            </div>
+            <div id="inventoryGrid" class="inventory-grid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 3. FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <span class="footer-mark" id="footerIcon"></span>
+          <div>
+            <strong class="footer-name">DIY <span class="accent">toolmate</span></strong>
+            <span class="footer-sub">Peer-to-Peer &amp; Verified Shop Tool Co-op</span>
+          </div>
+        </div>
+        <div class="footer-trust">
+          <span id="footerShieldIcon"></span>
+          <span>Protected by Escrow Deposits &amp; Photo Handover Verification</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL 1: BOOKING & ESCROW CHECKOUT -->
+  <div class="modal-backdrop hidden" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-title-icon terracotta" id="bookingModalZapIcon"></span>
+          <h3 id="bookingModalTitle">Reserve Tool &amp; Escrow Hold</h3>
+        </div>
+        <button type="button" class="icon-close" data-close-modal="bookingModal" aria-label="Close booking modal"></button>
+      </div>
+      <div id="bookingModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD NEW TOOL (LENDER MODE) -->
+  <div class="modal-backdrop hidden" id="addToolModal" role="dialog" aria-modal="true" aria-labelledby="addToolModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-title-icon terracotta" id="addToolModalIcon"></span>
+          <h3 id="addToolModalTitle">List Your Equipment for Rent</h3>
+        </div>
+        <button type="button" class="icon-close" data-close-modal="addToolModal" aria-label="Close list tool modal"></button>
+      </div>
+      <form id="addToolForm" class="modal-form-layout">
+        <div class="modal-body form-stack">
+          <div class="form-group">
+            <label for="newTitle">Tool Title / Model <span class="req">*</span></label>
+            <input type="text" id="newTitle" class="form-input" placeholder="e.g., Makita 18V Cordless Impact Wrench" required />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="newCategory">Category</label>
+              <select id="newCategory" class="form-input">
+                <option value="Drilling & Demolition">Drilling &amp; Demolition</option>
+                <option value="Woodwork & Cutting">Woodwork &amp; Cutting</option>
+                <option value="Outdoor & Yard">Outdoor &amp; Yard</option>
+                <option value="Cleaning & Wash">Cleaning &amp; Wash</option>
+                <option value="Ladders & Access">Ladders &amp; Access</option>
+                <option value="Hand & Socket Kits">Hand &amp; Socket Kits</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="newLocation">Location Area</label>
+              <select id="newLocation" class="form-input">
+                <option value="Indiranagar, Bengaluru">Indiranagar, Bengaluru</option>
+                <option value="Koramangala, Bengaluru">Koramangala, Bengaluru</option>
+                <option value="Domlur, Bengaluru">Domlur, Bengaluru</option>
+                <option value="HSR Layout, Bengaluru">HSR Layout, Bengaluru</option>
+                <option value="Jayanagar, Bengaluru">Jayanagar, Bengaluru</option>
+                <option value="Whitefield, Bengaluru">Whitefield, Bengaluru</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="newDailyRate">Daily Rent Rate (₹) <span class="req">*</span></label>
+              <input type="number" id="newDailyRate" class="form-input" min="50" step="10" placeholder="350" required />
+            </div>
+            <div class="form-group">
+              <label for="newDeposit">Refundable Deposit (₹) <span class="req">*</span></label>
+              <input type="number" id="newDeposit" class="form-input" min="200" step="100" placeholder="1500" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="newDescription">Description &amp; Condition</label>
+            <textarea id="newDescription" class="form-input form-textarea" rows="3" placeholder="Share tool condition, included accessories, batteries, or ideal DIY projects..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="newSpecs">Key Specifications (comma-separated)</label>
+            <input type="text" id="newSpecs" class="form-input" placeholder="e.g., 18V Brushless, 2 Batteries Included, Carrying Case" />
+          </div>
+
+          <div class="form-group">
+            <label>Tool Photo</label>
+            <div class="photo-picker">
+              <div class="photo-presets" id="photoPresets"></div>
+              <label class="upload-dropzone" for="newPhotoUpload">
+                <span id="uploadCameraIcon"></span>
+                <span id="uploadLabelText">Upload your own tool photo (or pick a preset above)</span>
+                <input type="file" id="newPhotoUpload" accept="image/*" hidden />
+              </label>
+              <div class="upload-preview hidden" id="uploadPreviewWrap">
+                <img id="uploadPreviewImg" alt="Selected tool preview" />
+                <span id="uploadPreviewName">Custom photo selected</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer-bar">
+          <button type="button" class="btn btn-ghost" data-close-modal="addToolModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <span>Publish Tool Listing</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: TOOL DETAIL QUICK VIEW -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-title-icon pine" id="detailModalIcon"></span>
+          <h3 id="detailModalTitle">Tool Details &amp; Specifications</h3>
+        </div>
+        <button type="button" class="icon-close" data-close-modal="detailModal" aria-label="Close tool details modal"></button>
+      </div>
+      <div id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
