@@ -1,5 +1,4 @@
-# DIY-Toolmate
-website for local lending and sharing business 
+
 DIY toolmate — Neighborhood Tool Co-op
 
 An original warm-editorial tool rental marketplace built with pure HTML, CSS, and JavaScript (zero build step, localStorage persistence).
