@@ -10,7 +10,7 @@ Double-click index.html or serve this folder locally:
 powershell
 python -m http.server 8765
 
-Then visit http://localhost:8765/.
+Then visit file:///C:/Users/N%20Namratha/AppData/Local/Packages/5319275A.WhatsAppDesktop_cv1g1gvanyjgm/LocalState/sessions/63A3168A94D060A28AD058C1151D18D733540C69/transfers/2026-51/DIY-toolmate-shareable.html
 
 Highlights
 Warm Craft Editorial Design: Cream/stone canvas (#f6f4ef), pure white cards, graphite ink (#14181d), safety terracotta accent (#d94f21), forest pine trust badges (#166534), and Space Grotesk + Inter typography.
